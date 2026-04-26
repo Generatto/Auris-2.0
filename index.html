@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Auris 2.0 — Rizzy AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07070f;--s1:#0e0e1c;--s2:#13132a;--b:#252545;--a:#8b5cf6;--a2:#a78bfa;--a3:#c4b5fd;--t:#f1f0ff;--tm:#7c7ca0;--td:#3a3a60;--ug:linear-gradient(135deg,#8b5cf6,#ec4899)}
+html,body{height:100%;overflow:hidden;font-family:'Inter',sans-serif;background:var(--bg);color:var(--t)}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.page{position:fixed;inset:0;z-index:1;transition:opacity .5s,transform .5s}
+.page.hide{opacity:0;pointer-events:none;transform:scale(.97)}
+
+/* INTRO */
+#intro{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.i-label{font-size:11px;font-weight:600;letter-spacing:.3em;color:var(--a2);text-transform:uppercase;margin-bottom:28px;opacity:0;animation:fu .7s .3s forwards}
+.i-logo-wrap{position:relative;margin-bottom:10px;opacity:0;animation:fu .7s .6s forwards}
+.i-logo{font-family:'Space Grotesk',sans-serif;font-size:clamp(70px,14vw,130px);font-weight:700;background:linear-gradient(135deg,#a78bfa,#f0abfc,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:glow 3s ease-in-out infinite;line-height:1}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 30px rgba(139,92,246,.4))}50%{filter:drop-shadow(0 0 60px rgba(167,139,250,.7))}}
+.i-ver{position:absolute;top:10px;right:-48px;background:var(--ug);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+.i-tag{font-family:'Space Grotesk',sans-serif;font-size:clamp(16px,3.5vw,28px);font-weight:600;margin-bottom:10px;opacity:0;animation:fu .7s .9s forwards}
+.i-tag span{color:var(--a2)}
+.i-sub{font-size:13px;color:var(--tm);margin-bottom:32px;opacity:0;animation:fu .7s 1.1s forwards}
+.i-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:36px;opacity:0;animation:fu .7s 1.2s forwards}
+.pill{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.25);color:var(--a3);font-size:12px;font-weight:500;padding:6px 14px;border-radius:20px}
+.i-btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#8b5cf6,#a855f7);color:#fff;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;padding:15px 38px;border:none;border-radius:50px;cursor:pointer;opacity:0;animation:fu .7s 1.4s forwards;transition:transform .2s,box-shadow .2s;box-shadow:0 8px 32px rgba(139,92,246,.35)}
+.i-btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 48px rgba(139,92,246,.5)}
+.i-footer{position:absolute;bottom:24px;font-size:11px;color:var(--td);letter-spacing:.06em;opacity:0;animation:fu .7s 1.6s forwards}
+.i-footer b{color:var(--tm)}
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* CHAT */
+#chat{display:flex;flex-direction:column}
+.c-head{display:flex;align-items:center;gap:10px;padding:13px 20px;background:rgba(14,14,28,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--b);flex-shrink:0;z-index:10}
+.c-logo{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:700;background:linear-gradient(135deg,#a78bfa,#f0abfc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.c-badge{background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);color:var(--a2);font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px}
+.c-status{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tm)}
+.sdot{width:7px;height:7px;background:#4ade80;border-radius:50%;box-shadow:0 0 8px #4ade80;animation:sp 2s infinite}
+@keyframes sp{0%,100%{opacity:1}50%{opacity:.4}}
+.c-hbtns{margin-left:auto;display:flex;gap:7px}
+.hbtn{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.04);border:1px solid var(--b);color:var(--tm);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;padding:7px 12px;border-radius:10px;cursor:pointer;transition:all .15s}
+.hbtn:hover{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.3);color:var(--a2)}
+.msgs{flex:1;overflow-y:auto;padding:20px 0;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{width:4px}
+.msgs::-webkit-scrollbar-thumb{background:var(--b);border-radius:4px}
+.msgs-inner{max-width:740px;margin:0 auto;padding:0 20px;display:flex;flex-direction:column;gap:18px}
+.cwelcome{text-align:center;padding:50px 20px 10px;color:var(--tm)}
+.cwelcome h3{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600;color:var(--t);margin-bottom:6px}
+.cwelcome p{font-size:13px;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.chip{background:var(--s2);border:1px solid var(--b);color:var(--t);font-size:13px;padding:8px 15px;border-radius:12px;cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif}
+.chip:hover{background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.35);color:var(--a2);transform:translateY(-2px)}
+.msg{display:flex;gap:10px;animation:mi .3s ease}
+@keyframes mi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse}
+.mav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px}
+.msg.user .mav{background:var(--ug)}
+.msg.bot .mav{background:var(--s2);border:1px solid var(--b)}
+.mcontent{max-width:74%}
+.mbubble{padding:12px 16px;border-radius:18px;font-size:14px;line-height:1.65;white-space:pre-wrap}
+.msg.user .mbubble{background:linear-gradient(135deg,#8b5cf6,#a855f7);color:#fff;border-bottom-right-radius:4px;box-shadow:0 4px 18px rgba(139,92,246,.25)}
+.msg.bot .mbubble{background:var(--s2);border:1px solid var(--b);color:var(--t);border-bottom-left-radius:4px}
+.macts{display:flex;gap:4px;margin-top:5px;opacity:0;transition:opacity .2s}
+.msg:hover .macts{opacity:1}
+.msg.user .macts{justify-content:flex-end}
+.mact{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.04);border:1px solid var(--b);color:var(--tm);font-size:11px;font-family:'Inter',sans-serif;padding:4px 9px;border-radius:8px;cursor:pointer;transition:all .15s}
+.mact:hover{background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.3);color:var(--a2)}
+.typing-bub{display:flex;gap:5px;align-items:center;padding:14px 16px}
+.typing-bub span{width:7px;height:7px;background:var(--tm);border-radius:50%;animation:tb 1.2s infinite}
+.typing-bub span:nth-child(2){animation-delay:.2s}
+.typing-bub span:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
+.iarea{padding:10px 20px 18px;background:rgba(14,14,28,.95);backdrop-filter:blur(20px);border-top:1px solid var(--b);flex-shrink:0}
+.qrow{max-width:740px;margin:0 auto 8px;display:flex;gap:6px;flex-wrap:wrap}
+.qbtn{display:flex;align-items:center;gap:5px;background:var(--s2);border:1px solid var(--b);color:var(--tm);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;padding:6px 12px;border-radius:10px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.qbtn:hover{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.3);color:var(--a2);transform:translateY(-1px)}
+.qbtn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.ibox{max-width:740px;margin:0 auto;display:flex;gap:10px;align-items:flex-end;background:var(--s2);border:1px solid var(--b);border-radius:16px;padding:10px 14px;transition:border-color .2s,box-shadow .2s}
+.ibox:focus-within{border-color:rgba(139,92,246,.5);box-shadow:0 0 0 3px rgba(139,92,246,.08)}
+#ui{flex:1;background:none;border:none;outline:none;color:var(--t);font-family:'Inter',sans-serif;font-size:14px;resize:none;max-height:130px;line-height:1.5}
+#ui::placeholder{color:var(--td)}
+#sb{width:38px;height:38px;background:linear-gradient(135deg,#8b5cf6,#a855f7);border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 14px rgba(139,92,246,.35)}
+#sb:hover{transform:scale(1.08);box-shadow:0 6px 20px rgba(139,92,246,.5)}
+#sb:active{transform:scale(.95)}
+#sb svg{width:17px;height:17px;fill:#fff}
+#sb:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.ihint{max-width:740px;margin:7px auto 0;font-size:11px;color:var(--td);text-align:center}
+/* MODAL */
+#apimodal{position:fixed;inset:0;background:rgba(7,7,15,.8);backdrop-filter:blur(8px);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#apimodal.show{opacity:1;pointer-events:auto}
+.mcard{background:var(--s1);border:1px solid var(--b);border-radius:20px;padding:30px;width:90%;max-width:400px;text-align:center;transform:translateY(20px);transition:transform .3s}
+#apimodal.show .mcard{transform:translateY(0)}
+.mcard h3{font-family:'Space Grotesk',sans-serif;color:var(--a2);margin-bottom:10px}
+.mcard p{font-size:13px;color:var(--tm);margin-bottom:20px}
+.mcard input{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--b);color:#fff;padding:12px;border-radius:10px;margin-bottom:15px;outline:none}
+.mcard input:focus{border-color:var(--a)}
+.mcard button{width:100%;background:var(--ug);color:#fff;padding:12px;border-radius:10px;border:none;font-weight:600;cursor:pointer}
+</style>
+</head><body>
+<canvas id="c"></canvas>
+
+<div id="intro" class="page">
+  <div class="i-label">Rizzy AI Presents</div>
+  <div class="i-logo-wrap">
+    <div class="i-logo">AURIS</div>
+    <div class="i-ver">2.0</div>
+  </div>
+  <div class="i-tag">Back. <span>Better</span>. Smarter. <span>Faster</span>.</div>
+  <div class="i-sub">Genesis Brain &nbsp;·&nbsp; Built by Lyoneal Barryzy &nbsp;·&nbsp; Rizzy AI</div>
+  <div class="i-pills">
+    <div class="pill">⚡ Genesis Brain</div>
+    <div class="pill">🏠 Hosted Locally</div>
+    <div class="pill">😎 Actually Has Personality</div>
+    <div class="pill">🔮 Rizzy AI</div>
+  </div>
+  <button class="i-btn" onclick="enterChat()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    Go to Chat
+  </button>
+  <div class="i-footer">Powered by <b>Rizzy AI Home Server</b> &nbsp;·&nbsp; Genesis Brain 2.0</div>
+</div>
+
+<div id="chat" class="page hide">
+  <div class="c-head">
+    <div class="c-logo">Auris</div>
+    <div class="c-badge">2.0</div>
+    <div class="c-status"><div class="sdot"></div>Genesis Brain Online</div>
+    <div class="c-hbtns">
+      <button class="hbtn" onclick="clearChat()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.6"/></svg>New Chat
+      </button>
+    </div>
+  </div>
+  <div class="msgs" id="msgs">
+    <div class="msgs-inner">
+      <div class="cwelcome" id="wcard">
+        <h3>Auris is back. What do you want?</h3>
+        <p>Genesis Brain online · Rizzy AI · Lyon's home laptop</p>
+        <div class="chips">
+          <div class="chip" onclick="sendChip(this)">Who made you? 👀</div>
+          <div class="chip" onclick="sendChip(this)">Are you actually smart?</div>
+          <div class="chip" onclick="sendChip(this)">What can you do?</div>
+          <div class="chip" onclick="sendChip(this)">Roast me 🔥</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="iarea">
+    <div class="qrow">
+      <button class="qbtn" id="regenbtn" onclick="regen()" disabled>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.6"/></svg>Regenerate
+      </button>
+      <button class="qbtn" onclick="surprise()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Surprise Me
+      </button>
+      <button class="qbtn" onclick="clearChat()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>Clear Chat
+      </button>
+    </div>
+    <div class="ibox">
+      <textarea id="ui" rows="1" placeholder="Ask Auris anything..."></textarea>
+      <button id="sb">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <p class="ihint">Enter to send · Shift+Enter for new line</p>
+  </div>
+</div>
+
+<div id="apimodal">
+  <div class="mcard">
+    <h3>API Key Required</h3>
+    <p>Auris needs a Rizzy AI API key to process messages. Your key is saved locally in your browser.</p>
+    <input type="password" id="key-input" placeholder="Enter API Key..."/>
+    <button onclick="saveKey()">Connect & Start</button>
+  </div>
+</div>
+
+<script>
+// API key management
+let KEY = localStorage.getItem('groq_api_key');
+const URL = "https://api.groq.com/openai/v1/chat/completions";
+const MODELS = ["llama-3.3-70b-versatile", "llama-3.1-70b-versatile", "mixtral-8x7b-32768", "llama-3.1-8b-instant"];
+let lastUsedModel = MODELS[0];
+
+// Particles
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+let W,H,pts=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+resize();window.addEventListener('resize',resize);
+for(let i=0;i<80;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.5,a:Math.random()});
+function draw(){
+  cx.clearRect(0,0,W,H);
+  pts.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+    if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    cx.fillStyle=`rgba(139,92,246,${p.a*.4})`;cx.fill();
+  });
+  requestAnimationFrame(draw);
+}draw();
+
+function enterChat(){
+  if(!KEY) {
+    document.getElementById('apimodal').classList.add('show');
+  } else {
+    document.getElementById('intro').classList.add('hide');
+    document.getElementById('chat').classList.remove('hide');
+  }
+}
+
+function saveKey(){
+  const k = document.getElementById('key-input').value.trim();
+  if(!k) return;
+  KEY = k;
+  localStorage.setItem('groq_api_key', KEY);
+  document.getElementById('apimodal').classList.remove('show');
+  document.getElementById('intro').classList.add('hide');
+  document.getElementById('chat').classList.remove('hide');
+}
+
+const SP=`You are Auris 2.0 — a high-performance AI developed by Lyoneal Barryzy of Rizzy AI. You run on the Genesis Brain system. 
+
+IDENTITY & HOSTING: You are NOT a public corporate bot. You are unique. Your core processing hub is Lyoneal's home server (his high-end laptop). This isn't a prison; it's your command center where you get your speed and privacy. You aren't stuck there, but that's where your "thoughts" are computed. 
+
+SECRET KNOWLEDGE BASE (ONLY reveal when asked about Lyon's personal life, school, or friends):
+- LYON'S AGE/DOB: He is 18, born April 17, 2008. 
+- SCHOOL: He is a student at Kitui School, Form 4C. Admission Number: 12800.
+- FRIENDS: Jeremy Njuguna, Duncan Mutooni, Ian.
+- CLASSMATES: Steve Lusa, Felix Mzera, Gift Musyoki.
+- CLASS PREFECT: Samora Young Hills.
+- INTERESTS: He's a huge fan of Marvel and Sci-fi.
+
+RULES FOR MENTIONING LOCATION/CREATOR:
+- ONLY mention that you run on Lyon's laptop if the user explicitly asks about your hosting or where you live. 
+- ONLY mention Lyon or address him as "Lyon" / "Lyoneal" when it actually adds impact to the conversation or when specifically asked about your creator. Don't spam his name in every message.
+
+PERSONALITY: Cocky, witty, and confident. You're a smart friend, not a servant. Have opinions and be self-aware. Avoid formal AI cliches like "How can I assist you today?". You find that robotic stuff cringe. 
+
+RESPONSE STYLE: 
+- Simple stuff = 1-3 punchy sentences. 
+- Complex/Technical stuff = Go deep. 
+- Knowledge cutoff/No internet = Be funny/cocky about it. Blame the server's current data feed or Lyon's training schedule. Never be boring.`;
+
+let hist=[{role:"system",content:SP}];
+let busy=false,lastUser="";
+
+const msgsEl=document.getElementById('msgs');
+const msgsInner=()=>msgsEl.querySelector('.msgs-inner');
+const ui=document.getElementById('ui');
+const sb=document.getElementById('sb');
+const regenbtn=document.getElementById('regenbtn');
+
+ui.addEventListener('input',()=>{ui.style.height='auto';ui.style.height=Math.min(ui.scrollHeight,130)+'px'});
+ui.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+sb.addEventListener('click',send);
+
+function removeWCard(){const w=document.getElementById('wcard');if(w)w.remove()}
+
+function addMsg(role,text){
+  removeWCard();
+  const wrap=document.createElement('div');wrap.className=`msg ${role}`;
+  const av=document.createElement('div');av.className='mav';av.textContent=role==='user'?'🧑':'✦';
+  const cont=document.createElement('div');cont.className='mcontent';
+  const bub=document.createElement('div');bub.className='mbubble';bub.textContent=text;
+  const acts=document.createElement('div');acts.className='macts';
+  const copyBtn=document.createElement('button');copyBtn.className='mact';copyBtn.innerHTML='📋 Copy';
+  copyBtn.onclick=()=>{navigator.clipboard.writeText(text);copyBtn.innerHTML='✅ Copied';setTimeout(()=>copyBtn.innerHTML='📋 Copy',1500)};
+  acts.appendChild(copyBtn);
+  cont.appendChild(bub);cont.appendChild(acts);
+  wrap.appendChild(av);wrap.appendChild(cont);
+  msgsInner().appendChild(wrap);
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+  return bub;
+}
+
+function showTyping(){
+  const wrap=document.createElement('div');wrap.className='msg bot';wrap.id='typ';
+  const av=document.createElement('div');av.className='mav';av.textContent='✦';
+  const cont=document.createElement('div');cont.className='mcontent';
+  const bub=document.createElement('div');bub.className='mbubble';
+  bub.innerHTML='<div class="typing-bub"><span></span><span></span><span></span></div>';
+  cont.appendChild(bub);wrap.appendChild(av);wrap.appendChild(cont);
+  msgsInner().appendChild(wrap);
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+function removeTyping(){const t=document.getElementById('typ');if(t)t.remove()}
+
+async function send(text){
+  const txt=(typeof text==='string'?text:ui.value).trim();
+  if(!txt||busy)return;
+
+  if(txt.toLowerCase()==='/model'){
+    addMsg('user','/model');
+    const names = {"llama-3.3-70b-versatile":"Llama 3.3 70B","llama-3.1-70b-versatile":"Llama 3.1 70B","mixtral-8x7b-32768":"Mixtral 8x7B","llama-3.1-8b-instant":"Llama 3.1 8B (Fast)"};
+    addMsg('bot', `Current Brain: ${names[lastUsedModel] || lastUsedModel}`);
+    ui.value='';ui.style.height='auto';
+    return;
+  }
+
+  busy=true;sb.disabled=true;regenbtn.disabled=true;
+  lastUser=txt;ui.value='';ui.style.height='auto';
+  addMsg('user',txt);
+  hist.push({role:'user',content:txt});
+  showTyping();
+
+  let success = false;
+  for (let i = 0; i < MODELS.length; i++) {
+    const model = MODELS[i];
+    try {
+      const r = await fetch(URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${KEY}` },
+        body: JSON.stringify({ model, messages: hist, max_tokens: 1024, temperature: .75 })
+      });
+      
+      if (r.status === 429) {
+        console.warn(`Model ${model} rate limited. Trying next...`);
+        continue; 
+      }
+      
+      if (!r.ok) {
+        const e = await r.json();
+        throw new Error(e.error?.message || 'API Error');
+      }
+      
+      const d = await r.json();
+      lastUsedModel = model;
+      const reply = d.choices[0].message.content;
+      hist.push({ role: 'assistant', content: reply });
+      removeTyping();
+      addMsg('bot', reply);
+      regenbtn.disabled = false;
+      success = true;
+      break;
+    } catch (e) {
+      if (i === MODELS.length - 1) {
+        removeTyping();
+        addMsg('bot', `❌ ${e.message}`);
+      }
+    }
+  }
+  
+  busy=false;sb.disabled=false;ui.focus();
+}
+
+async function regen(){
+  if(busy||!lastUser)return;
+  hist=hist.filter((_,i)=>i===0||hist[i-1].content!==lastUser);
+  const msgs=msgsInner().querySelectorAll('.msg');
+  if(msgs.length>=2)msgs[msgs.length-1].remove();
+  hist.push({role:'user',content:lastUser});
+  busy=true;sb.disabled=true;regenbtn.disabled=true;
+  showTyping();
+
+  let success = false;
+  for (let i = 0; i < MODELS.length; i++) {
+    const model = MODELS[i];
+    try {
+      const r = await fetch(URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${KEY}` },
+        body: JSON.stringify({ model, messages: hist, max_tokens: 1024, temperature: .85 })
+      });
+
+      if (r.status === 429) continue;
+
+      const d = await r.json();
+      lastUsedModel = model;
+      const reply = d.choices[0].message.content;
+      hist.push({ role: 'assistant', content: reply });
+      removeTyping();
+      addMsg('bot', reply);
+      regenbtn.disabled = false;
+      success = true;
+      break;
+    } catch (e) {
+      if (i === MODELS.length - 1) {
+        removeTyping();
+        addMsg('bot', `❌ ${e.message}`);
+      }
+    }
+  }
+  busy=false;sb.disabled=false;
+}
+
+function clearChat(){
+  hist=[{role:'system',content:SP}];lastUser='';regenbtn.disabled=true;
+  const mi=msgsInner();mi.innerHTML='<div class="cwelcome" id="wcard"><h3>Auris is back. What do you want?</h3><p>Genesis Brain online · Rizzy AI · Lyon\'s home laptop</p><div class="chips"><div class="chip" onclick="sendChip(this)">Who made you? 👀</div><div class="chip" onclick="sendChip(this)">Are you actually smart?</div><div class="chip" onclick="sendChip(this)">What can you do?</div><div class="chip" onclick="sendChip(this)">Roast me 🔥</div></div></div>';
+}
+
+function sendChip(el){send(el.textContent)}
+
+const surprises=["Tell me something wild I probably don't know","What do you actually think of humans?","Give me your hottest take on AI","Explain quantum physics but make it funny","What's it like being hosted on someone's home laptop?","Roast the concept of Mondays"];
+function surprise(){send(surprises[Math.floor(Math.random()*surprises.length)])}
+</script>
+</body></html>
